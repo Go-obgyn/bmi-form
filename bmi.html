@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BMI簡易チェッカー</title>
+  <meta name="description" content="体重(kg)と身長(cm)を入力するとBMIと判定が表示されます。" />
+  <style>
+    :root{
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --normal-bg: #cfefff;  /* 水色 */
+      --pink-bg: #ffd1dc;    /* ピンク */
+      --border: #e5e7eb;
+      --focus: #93c5fd;
+      --danger: #ef4444;
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --radius: 14px;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN",
+                   "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", "YuGothic", Meiryo, sans-serif;
+      background: linear-gradient(180deg, #f8fbff 0%, var(--bg) 60%);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      display:flex; align-items:center; justify-content:center; padding:16px;
+    }
+    .wrap{
+      width: min(680px, 100%);
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3.5vw, 28px);
+    }
+    h1{
+      margin: 0 0 6px; font-size: clamp(20px, 3.8vw, 28px); line-height:1.25;
+      letter-spacing: .02em;
+    }
+    .sub{
+      margin:0 0 18px; color: var(--muted); font-size: 0.95rem;
+    }
+    form{
+      display:grid; gap:16px;
+      grid-template-columns: 1fr;
+    }
+    .row{
+      display:flex; gap:10px; align-items:end;
+    }
+    .field{
+      flex:1;
+    }
+    label{
+      display:block; font-weight:600; margin:0 0 6px;
+    }
+    input[type="text"]{
+      width:100%;
+      font-size:1.1rem;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius: 10px;
+      outline:none;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    input[type="text"]:focus{
+      border-color: var(--focus);
+      box-shadow: 0 0 0 4px rgba(147,197,253,.35);
+    }
+    .unit{
+      font-size:.95rem; color: var(--muted); padding-bottom: 10px;
+    }
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    button{
+      cursor:pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      background: var(--primary);
+      color: white;
+      transition: transform .05s ease, opacity .15s;
+    }
+    button:hover{ opacity:.95 }
+    button:active{ transform: translateY(1px) }
+    .ghost{
+      background: transparent; color: var(--text);
+      border:1px solid var(--border);
+    }
+    .result{
+      margin-top: 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border:1px solid var(--border);
+      background: #f8fafc;
+      transition: background-color .2s ease, border-color .2s ease;
+    }
+    .result.normal{
+      background: var(--normal-bg);
+      border-color: #9bd9ff;
+    }
+    .result.pink{
+      background: var(--pink-bg);
+      border-color: #ffb3c2;
+    }
+    .result .title{
+      font-weight: 700; font-size: 1.05rem; margin: 0 0 4px;
+    }
+    .result .value{
+      font-size: 1.1rem;
+    }
+    .legend{
+      margin-top: 14px; color: var(--muted); font-size: .95rem;
+      border-top:1px dashed var(--border); padding-top:12px;
+    }
+    .legend ul{ margin:6px 0 0 1.2em; }
+    .legend li{ margin:4px 0; }
+    .hint{ color: var(--muted); font-size: .9rem; margin-top: 8px; }
+    @media (min-width: 720px){
+      form{ grid-template-columns: 1fr 1fr; gap:18px 16px; }
+      .row{ grid-column: 1 / -1; }
+      .actions{ grid-column: 1 / -1;}
+      .result{ grid-column: 1 / -1;}
+      .legend{ grid-column: 1 / -1;}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" role="form" aria-labelledby="ttl">
+      <h1 id="ttl">BMI 簡易チェッカー</h1>
+      <p class="sub">体重(kg)と身長(cm)を入力して、BMIと判定を表示します。</p>
+
+      <form id="bmiForm" novalidate>
+        <div class="field">
+          <label for="weight">体重</label>
+          <input id="weight" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="例）60.5" aria-describedby="wUnit wHint" />
+          <div id="wUnit" class="unit">kg</div>
+          <div id="wHint" class="hint">10〜300kgの範囲で入力してください（小数可）。</div>
+        </div>
+
+        <div class="field">
+          <label for="height">身長</label>
+          <input id="height" name="height" type="text" inputmode="decimal" autocomplete="off" placeholder="例）170.2" aria-describedby="hUnit hHint" />
+          <div id="hUnit" class="unit">cm</div>
+          <div id="hHint" class="hint">50〜250cmの範囲で入力してください（小数可）。</div>
+        </div>
+
+        <div class="row actions">
+          <button type="submit" aria-label="BMIを計算する">計算する</button>
+          <button type="button" class="ghost" id="resetBtn" aria-label="入力をリセットする">リセット</button>
+        </div>
+
+        <div id="result" class="result" role="status" aria-live="polite">
+          <div class="title">結果</div>
+          <div class="value">未計算です。数値を入力して「計算する」を押してください。</div>
+        </div>
+
+        <div class="legend" aria-hidden="true">
+          <strong>判定ルール：</strong>
+          <ul>
+            <li>18.5〜24.9 → <strong>正常（背景：水色）</strong></li>
+            <li>18.5未満 → <strong>やせ（背景：ピンク）</strong></li>
+            <li>25.0以上 → <strong>肥満（背景：ピンク）</strong></li>
+          </ul>
+          <div class="hint">BMI＝体重(kg) ÷ {身長(m)}²　※このツールでは身長はcm入力で自動換算します。</div>
+        </div>
+      </form>
+
+      <p class="hint" style="margin-top:12px">
+        ※医療目的の診断ではありません。詳細な評価は医療専門職にご相談ください。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // 全角→半角、カンマや全角小数点も許容して数値化
+    function toNumberLoose(str){
+      if(typeof str !== 'string') return NaN;
+      let s = str.trim();
+      // 全角数字を半角へ
+      s = s.replace(/[\uFF10-\uFF19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFF10 + 0x30));
+      // 全角小数点・句読点・カンマを半角小数点に寄せる
+      s = s.replace(/[．｡]/g,'.').replace(/[，、]/g, ',');
+      // 小数点は「.」に統一（カンマは小数点として扱う）
+      if(s.indexOf('.') === -1 && s.indexOf(',') !== -1){
+        s = s.replace(/,/g,'.');
+      }else{
+        s = s.replace(/,/g,''); // 3桁区切り的なカンマは削除
+      }
+      // 数字とピリオド以外は除去
+      s = s.replace(/[^0-9.]/g,'');
+      const num = parseFloat(s);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function classifyBMI(bmi){
+      // 判定ルール：
+      // 18.5〜24.9 正常（水色）／ 18.5未満 やせ（ピンク）／ 25.0以上 肥満（ピンク）
+      if(bmi < 18.5) return { label: 'やせ', colorClass: 'pink' };
+      if(bmi >= 18.5 && bmi <= 24.9) return { label: '正常', colorClass: 'normal' };
+      return { label: '肥満', colorClass: 'pink' }; // bmi >= 25.0
+    }
+
+    function format1d(n){ return (Math.round(n * 10) / 10).toFixed(1); }
+
+    function validateRanges(w, h){
+      const errs = [];
+      if(!Number.isFinite(w)) errs.push('体重は数値で入力してください。');
+      if(!Number.isFinite(h)) errs.push('身長は数値で入力してください。');
+      if(Number.isFinite(w) && (w < 10 || w > 300)) errs.push('体重は10〜300kgの範囲で入力してください。');
+      if(Number.isFinite(h) && (h < 50 || h > 250)) errs.push('身長は50〜250cmの範囲で入力してください。');
+      return errs;
+    }
+
+    const form = document.getElementById('bmiForm');
+    const resultEl = document.getElementById('result');
+    const weightEl = document.getElementById('weight');
+    const heightEl = document.getElementById('height');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function renderResult({bmi, label, colorClass}){
+      resultEl.classList.remove('normal','pink');
+      if(colorClass) resultEl.classList.add(colorClass);
+
+      const bmiText = Number.isFinite(bmi) ? `${format1d(bmi)}` : '—';
+      const map = { normal: '水色', pink: 'ピンク' };
+      const colorName = map[colorClass] || '—';
+
+      resultEl.querySelector('.title').textContent = '結果';
+      resultEl.querySelector('.value').textContent =
+        `BMI：${bmiText}　判定：${label}（背景：${colorName}）`;
+    }
+
+    function renderError(errs){
+      resultEl.classList.remove('normal','pink');
+      resultEl.querySelector('.title').textContent = 'エラー';
+      resultEl.querySelector('.value').textContent = errs.join(' ');
+    }
+
+    function calculate(){
+      const w = toNumberLoose(weightEl.value);
+      const h = toNumberLoose(heightEl.value);
+      const errs = validateRanges(w, h);
+      if(errs.length){
+        renderError(errs);
+        return;
+      }
+      // cm → m
+      const h_m = h / 100;
+      const bmi = w / (h_m * h_m);
+      const {label, colorClass} = classifyBMI(bmi);
+      renderResult({bmi, label, colorClass});
+    }
+
+    form.addEventListener('submit', (e)=>{ e.preventDefault(); calculate(); });
+    resetBtn.addEventListener('click', ()=>{
+      weightEl.value = '';
+      heightEl.value = '';
+      resultEl.classList.remove('normal','pink');
+      resultEl.querySelector('.title').textContent = '結果';
+      resultEl.querySelector('.value').textContent = '未計算です。数値を入力して「計算する」を押してください。';
+      weightEl.focus();
+    });
+
+    // 入力中に即時計算したい場合（任意）
+    [weightEl, heightEl].forEach(el=>{
+      el.addEventListener('input', ()=>{
+        const w = toNumberLoose(weightEl.value);
+        const h = toNumberLoose(heightEl.value);
+        if(Number.isFinite(w) && Number.isFinite(h) && w>=10 && w<=300 && h>=50 && h<=250){
+          const h_m = h/100;
+          const bmi = w/(h_m*h_m);
+          const {label, colorClass} = classifyBMI(bmi);
+          renderResult({bmi, label, colorClass});
+        }
+      });
+    });
+  </script>
+</body>
+</html>
